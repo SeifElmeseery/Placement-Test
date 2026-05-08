@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bel_Engleezi Academy — Level Assessment Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* ══ ROOT ══ */
+:root{
+  --ink:#08090c;--ink2:#111318;--ink3:#1a1d25;--ink4:#22262f;
+  --gold:#c9a84c;--gold2:#e2c47a;--gold3:#f0dfa0;--gold4:#9a7a2e;
+  --ivory:#f5f0e6;--ivory2:#ede5d4;
+  --em:#2d7a5f;--wv:#3a6b8a;--red:#9b2020;
+  --border:rgba(201,168,76,.18);--border2:rgba(201,168,76,.08);
+  --glow:0 0 40px rgba(201,168,76,.12);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:'Cairo',sans-serif;
+  background:var(--ink);
+  color:var(--ivory);
+  overflow-x:hidden;
+  cursor:none;
+  min-height:100vh;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+/* ══ CURSOR ══ */
+#cur{position:fixed;width:8px;height:8px;border-radius:50%;background:var(--gold);
+  pointer-events:none;z-index:99999;transform:translate(-50%,-50%);
+  transition:width .2s,height .2s,opacity .2s;mix-blend-mode:screen}
+#curR{position:fixed;width:30px;height:30px;border-radius:50%;
+  border:1px solid rgba(201,168,76,.5);pointer-events:none;z-index:99998;
+  transform:translate(-50%,-50%);transition:all .18s ease}
+
+/* ══ CANVAS ══ */
+#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px}
+
+/* ══ WRAP ══ */
+.wrap{position:relative;z-index:2;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem 1.5rem 4rem}
+
+/* ══ LOADER ══ */
+#loader{position:fixed;inset:0;z-index:9999;background:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;
+  transition:opacity 1s ease}
+#loader.out{opacity:0;pointer-events:none}
+.ld-logo{font-family:'Cinzel',serif;font-size:1rem;letter-spacing:6px;color:var(--gold2);
+  animation:fu .8s ease .3s both}
+.ld-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.95rem;
+  color:rgba(201,168,76,.4);letter-spacing:2px;animation:fu .8s ease .5s both}
+.ld-track{width:160px;height:1px;background:rgba(201,168,76,.1);overflow:hidden}
+.ld-fill{height:100%;background:linear-gradient(90deg,var(--gold4),var(--gold2));
+  animation:ldF 1.6s ease .6s both}
+@keyframes ldF{to{width:100%}}
+
+/* ══ ANTI-CHEAT OVERLAY ══ */
+#cheat-overlay{position:fixed;inset:0;z-index:8888;
+  background:var(--ink);display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;text-align:center;padding:2rem}
+#cheat-overlay.active{display:flex}
+.cheat-icon{font-size:3rem;animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.cheat-title{font-family:'Cinzel',serif;font-size:1.5rem;color:var(--red);letter-spacing:2px}
+.cheat-msg{font-family:'Cairo',sans-serif;font-size:1rem;color:rgba(245,240,230,.5);line-height:1.8;max-width:400px}
+.cheat-count{font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:3px;
+  color:rgba(201,168,76,.4);margin-top:.5rem}
+.cheat-btn{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:3px;text-transform:uppercase;
+  padding:12px 32px;background:transparent;border:1px solid rgba(201,168,76,.3);
+  color:var(--gold2);cursor:none;transition:all .3s;border-radius:2px;margin-top:.5rem}
+.cheat-btn:hover{background:rgba(201,168,76,.06)}
+
+/* ══ SCREENS ══ */
+.screen{display:none;width:100%;max-width:700px;animation:fu .6s ease}
+.screen.active{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ HEADER DECO ══ */
+.logo-wrap{text-align:center;margin-bottom:3rem}
+.logo-eyebrow{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:6px;
+  text-transform:uppercase;color:rgba(201,168,76,.5);margin-bottom:.8rem;
+  display:flex;align-items:center;justify-content:center;gap:1rem}
+.logo-eyebrow::before,.logo-eyebrow::after{content:'';width:28px;height:1px;background:var(--gold4);opacity:.5}
+.logo-title{font-family:'Cinzel',serif;font-size:clamp(1.4rem,4vw,2.4rem);font-weight:900;
+  letter-spacing:3px;color:var(--ivory);line-height:1.1}
+.logo-title .gw{color:var(--gold2)}
+.logo-name{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;
+  color:rgba(201,168,76,.5);letter-spacing:2px;margin-top:.3rem}
+
+/* ══ WELCOME SCREEN ══ */
+.welcome-card{
+  background:var(--ink2);
+  border:1px solid var(--border);
+  border-radius:3px;
+  padding:3rem 2.5rem;
+  position:relative;
+  overflow:hidden;
+}
+.welcome-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.welcome-title{font-family:'Cinzel',serif;font-size:1.5rem;font-weight:700;
+  letter-spacing:2px;color:var(--ivory);margin-bottom:.5rem;text-align:center}
+.welcome-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;
+  color:rgba(201,168,76,.6);text-align:center;margin-bottom:2.5rem;letter-spacing:1px}
+.field-group{margin-bottom:1.5rem}
+.field-label{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:4px;
+  text-transform:uppercase;color:rgba(201,168,76,.6);margin-bottom:.6rem;display:block}
+.field-input{width:100%;padding:14px 18px;background:var(--ink3);
+  border:1.5px solid rgba(201,168,76,.15);border-radius:2px;
+  color:var(--ivory);font-family:'Cairo',sans-serif;font-size:1rem;
+  outline:none;transition:border-color .3s,box-shadow .3s;direction:rtl}
+.field-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.07)}
+.field-input::placeholder{color:rgba(245,240,230,.2)}
+.field-select{appearance:none;-webkit-appearance:none;cursor:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9a84c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:left 16px center}
+.field-select option{background:var(--ink2);color:var(--ivory)}
+
+.info-box{background:var(--ink3);border:1px solid rgba(201,168,76,.1);
+  border-radius:2px;padding:1.2rem 1.5rem;margin:1.5rem 0;
+  display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:500px){.info-box{grid-template-columns:1fr}}
+.info-item{display:flex;align-items:center;gap:.8rem}
+.info-icon{font-size:1.2rem;flex-shrink:0}
+.info-text{font-family:'Cairo',sans-serif;font-size:.82rem;color:rgba(245,240,230,.5);line-height:1.5}
+.info-text strong{color:var(--gold2);display:block;font-size:.75rem;
+  font-family:'Cinzel',serif;letter-spacing:1px;margin-bottom:2px}
+
+.btn-start{width:100%;padding:18px;font-family:'Cinzel',serif;font-size:.78rem;
+  letter-spacing:4px;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--gold),var(--gold4));
+  color:var(--ink);font-weight:700;border:none;cursor:none;border-radius:2px;
+  transition:all .35s;margin-top:1.5rem;position:relative;overflow:hidden;
+  box-shadow:0 8px 30px rgba(201,168,76,.2)}
+.btn-start::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);
+  opacity:0;transition:opacity .3s}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(201,168,76,.35)}
+.btn-start:hover::before{opacity:1}
+.btn-start:disabled{opacity:.4;pointer-events:none}
+
+/* ══ EXAM SCREEN ══ */
+.exam-header{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+.exam-logo{font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:3px;
+  text-transform:uppercase;color:var(--gold2)}
+.exam-meta{display:flex;align-items:center;gap:1.5rem}
+.exam-timer{display:flex;align-items:center;gap:.5rem;
+  font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:2px;color:rgba(201,168,76,.6)}
+.timer-icon{font-size:.9rem}
+.timer-val{color:var(--gold2);min-width:52px}
+.timer-val.warning{color:#e8a04a;animation:pulse .8s ease infinite}
+.timer-val.danger{color:#d44;animation:pulse .4s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.progress-wrap{margin-bottom:2rem}
+.progress-info{display:flex;justify-content:space-between;margin-bottom:.5rem}
+.prog-label{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:3px;
+  text-transform:uppercase;color:rgba(201,168,76,.45)}
+.prog-count{font-family:'Cinzel',serif;font-size:.72rem;color:var(--gold2)}
+.progress-track{height:3px;background:rgba(201,168,76,.08);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold4),var(--gold2));
+  border-radius:2px;transition:width .5s cubic-bezier(.25,.46,.45,.94)}
+
+.question-card{
+  background:var(--ink2);border:1px solid var(--border);
+  border-radius:3px;padding:2.5rem;
+  position:relative;overflow:hidden;
+  animation:slideQ .4s ease;
+}
+@keyframes slideQ{from{opacity:0;transform:translateX(-15px)}to{opacity:1;transform:translateX(0)}}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.q-number{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:4px;
+  text-transform:uppercase;color:rgba(201,168,76,.4);margin-bottom:1.2rem;
+  display:flex;align-items:center;gap:.8rem}
+.q-number::before{content:'';display:block;width:14px;height:1px;background:var(--gold4)}
+.q-text{font-family:'Cairo',sans-serif;font-size:1.08rem;line-height:1.9;
+  color:var(--ivory);margin-bottom:.5rem;direction:ltr;text-align:left}
+.q-text-ar{font-family:'Cairo',sans-serif;font-size:.9rem;color:rgba(245,240,230,.42);
+  margin-bottom:2rem;direction:rtl;text-align:right;font-style:italic}
+
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+@media(max-width:500px){.options-grid{grid-template-columns:1fr}}
+.opt{padding:14px 18px;background:var(--ink3);border:1.5px solid rgba(245,240,230,.07);
+  border-radius:2px;cursor:none;text-align:left;direction:ltr;
+  font-family:'Cormorant Garamond',serif;font-size:1rem;color:rgba(245,240,230,.75);
+  transition:all .22s ease;position:relative;overflow:hidden}
+.opt::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(201,168,76,.06),transparent);
+  opacity:0;transition:opacity .3s}
+.opt:hover:not(:disabled){border-color:rgba(201,168,76,.35);color:var(--gold3);transform:translateX(-3px)}
+.opt:hover:not(:disabled)::before{opacity:1}
+.opt:disabled{cursor:none}
+.opt.selected{border-color:var(--gold);background:rgba(201,168,76,.07);color:var(--gold2)}
+.opt.correct{border-color:var(--em);background:rgba(45,122,95,.1);color:#6bcba5}
+.opt.wrong{border-color:var(--red);background:rgba(155,32,32,.08);color:#e07070}
+.opt-letter{font-family:'Cinzel',serif;font-size:.65rem;color:rgba(201,168,76,.4);
+  margin-left:.6rem;letter-spacing:1px}
+
+.q-fill-input{width:100%;padding:14px 18px;background:var(--ink3);
+  border:1.5px solid rgba(245,240,230,.08);border-radius:2px;
+  color:var(--ivory);font-family:'Cormorant Garamond',serif;font-size:1.05rem;
+  outline:none;transition:all .3s;direction:ltr;text-align:left}
+.q-fill-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.07)}
+.q-fill-input::placeholder{color:rgba(245,240,230,.2)}
+
+.q-nav{display:flex;align-items:center;justify-content:space-between;
+  margin-top:2rem;flex-wrap:wrap;gap:1rem}
+.btn-next{font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:3px;
+  text-transform:uppercase;padding:13px 32px;
+  background:linear-gradient(135deg,var(--gold),var(--gold4));
+  color:var(--ink);font-weight:700;border:none;cursor:none;border-radius:2px;
+  transition:all .3s;opacity:0;pointer-events:none}
+.btn-next.visible{opacity:1;pointer-events:auto}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(201,168,76,.3)}
+.btn-skip{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:2px;
+  text-transform:uppercase;padding:8px 18px;background:transparent;
+  border:1px solid rgba(245,240,230,.08);color:rgba(245,240,230,.25);
+  cursor:none;transition:all .3s;border-radius:2px}
+.btn-skip:hover{border-color:rgba(245,240,230,.2);color:rgba(245,240,230,.4)}
+
+/* ══ RESULTS SCREEN ══ */
+.result-card{background:var(--ink2);border:1px solid var(--border);
+  border-radius:3px;padding:3rem 2.5rem;text-align:center;position:relative;overflow:hidden}
+.result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.result-icon{font-size:3.5rem;margin-bottom:1rem;animation:pop .5s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.result-name{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:4px;
+  text-transform:uppercase;color:rgba(201,168,76,.5);margin-bottom:.3rem}
+.result-level-badge{display:inline-block;padding:8px 28px;border-radius:2px;
+  font-family:'Cinzel',serif;font-size:1.8rem;font-weight:900;letter-spacing:4px;
+  margin:1rem 0;border:1px solid var(--gold)}
+.result-level-name{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-style:italic;
+  color:rgba(245,240,230,.65);margin-bottom:1.5rem}
+.result-score{font-family:'Cinzel',serif;font-size:3rem;font-weight:900;
+  color:var(--gold2);line-height:1;margin-bottom:.3rem}
+.result-score-label{font-family:'Cairo',sans-serif;font-size:.8rem;
+  color:rgba(245,240,230,.35);letter-spacing:1px;margin-bottom:2rem}
+
+.result-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:rgba(201,168,76,.06);border:1px solid var(--border2);
+  border-radius:2px;margin:2rem 0}
+.rb-item{padding:1.2rem 1rem;background:var(--ink2);text-align:center}
+.rb-val{font-family:'Cinzel',serif;font-size:1.3rem;font-weight:700;margin-bottom:.3rem}
+.rb-label{font-family:'Cairo',sans-serif;font-size:.72rem;color:rgba(245,240,230,.35);letter-spacing:.5px}
+
+.result-desc{font-family:'Cairo',sans-serif;font-size:.95rem;line-height:1.85;
+  color:rgba(245,240,230,.6);margin-bottom:2rem;padding:1.2rem 1.5rem;
+  background:var(--ink3);border-radius:2px;border-right:3px solid var(--gold4)}
+
+.result-wa-btn{display:flex;align-items:center;justify-content:center;gap:.8rem;
+  width:100%;padding:18px;font-family:'Cinzel',serif;font-size:.72rem;
+  letter-spacing:3px;text-transform:uppercase;
+  background:linear-gradient(135deg,#25d366,#1da851);
+  color:#fff;font-weight:700;border:none;cursor:none;border-radius:2px;
+  text-decoration:none;transition:all .3s;margin-top:1rem;
+  box-shadow:0 8px 30px rgba(37,211,102,.2)}
+.result-wa-btn:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(37,211,102,.35)}
+.result-wa-note{font-family:'Cairo',sans-serif;font-size:.78rem;
+  color:rgba(245,240,230,.25);margin-top:.8rem;line-height:1.6}
+
+.sending-overlay{display:none;position:fixed;inset:0;z-index:7777;
+  background:rgba(8,9,12,.92);align-items:center;justify-content:center;flex-direction:column;gap:1.5rem}
+.sending-overlay.active{display:flex}
+.sending-spinner{width:40px;height:40px;border-radius:50%;
+  border:2px solid rgba(201,168,76,.12);border-top-color:var(--gold);
+  animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sending-text{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:3px;
+  text-transform:uppercase;color:var(--gold2)}
+
+/* ══ LEVEL COLORS ══ */
+.lvl-a1{background:rgba(45,122,95,.15);border-color:var(--em);color:#6bcba5}
+.lvl-a1b{background:rgba(45,122,95,.12);border-color:rgba(45,122,95,.35);color:#6bcba5}
+.lvl-a2{background:rgba(201,168,76,.12);border-color:var(--gold);color:var(--gold2)}
+.lvl-a2b{background:rgba(201,168,76,.1);border-color:rgba(201,168,76,.35);color:var(--gold2)}
+.lvl-b1{background:rgba(58,107,138,.15);border-color:var(--wv);color:#8bbdd9}
+.lvl-b1b{background:rgba(58,107,138,.12);border-color:rgba(58,107,138,.35);color:#8bbdd9}
+.lvl-b2{background:rgba(155,32,32,.12);border-color:var(--red);color:#e07070}
+.lvl-b2b{background:rgba(155,32,32,.1);border-color:rgba(155,32,32,.35);color:#e07070}
+
+/* ══ MISC ══ */
+.divider{display:flex;align-items:center;gap:1rem;margin:2rem 0;opacity:.25}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--gold)}
+.divider-diamond{width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;padding:.9rem 1.8rem;
+  background:var(--ink2);border:1px solid var(--border);border-radius:2px;
+  font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold2);transform:translateY(60px);opacity:0;
+  transition:all .35s cubic-bezier(.175,.885,.32,1.275);pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+select option{color:var(--ivory)}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div class="grain"></div>
+<div id="cur"></div>
+<div id="curR"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">BEL_ENGLEEZI ACADEMY</div>
+  <div class="ld-sub">Level Assessment · تحديد المستوى</div>
+  <div class="ld-track"><div class="ld-fill" style="width:0%"></div></div>
+</div>
+
+<!-- CHEAT OVERLAY -->
+<div id="cheat-overlay">
+  <div class="cheat-icon">⚠️</div>
+  <div class="cheat-title">تحذير — محاولة مخالفة</div>
+  <div class="cheat-msg">تم رصد محاولة مغادرة صفحة الامتحان أو نسخ الأسئلة. يُمنع ذلك منعاً باتاً لضمان عدالة التقييم.</div>
+  <div class="cheat-count" id="cheat-count-txt"></div>
+  <button class="cheat-btn" onclick="dismissCheat()">العودة للامتحان ←</button>
+</div>
+
+<!-- SENDING OVERLAY -->
+<div class="sending-overlay" id="sending-overlay">
+  <div class="sending-spinner"></div>
+  <div class="sending-text">جاري إرسال النتيجة...</div>
+</div>
+
+<div class="wrap">
+
+  <!-- SCREEN: WELCOME -->
+  <div class="screen active" id="screen-welcome">
+    <div class="logo-wrap">
+      <div class="logo-eyebrow">Academic Assessment</div>
+      <div class="logo-title">Bel_<span class="gw">Engleezi</span><br>Academy</div>
+      <div class="logo-name">(Seif Emad)</div>
+    </div>
+    <div class="welcome-card">
+      <div class="welcome-title">تحديد المستوى</div>
+      <div class="welcome-sub">Level Placement Test · A1 → B2</div>
+      <div class="field-group">
+        <label class="field-label" for="student-name">الاسم الكامل</label>
+        <input class="field-input" id="student-name" type="text" placeholder="اكتب اسمك هنا..." autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="student-age">السن</label>
+        <select class="field-input field-select" id="student-age">
+          <option value="">اختر عمرك</option>
+          <option>أقل من 16</option><option>16</option><option>17</option><option>18</option>
+          <option>19</option><option>20</option><option>21</option><option>22</option>
+          <option>23</option><option>24</option><option>25</option><option>26</option>
+          <option>27</option><option>28</option><option>29</option><option>30</option>
+          <option>31 – 35</option><option>36 – 40</option><option>أكثر من 40</option>
+        </select>
+      </div>
+      <div class="info-box">
+        <div class="info-item">
+          <span class="info-icon">📋</span>
+          <div class="info-text"><strong>40 سؤال</strong>من A1 إلى B2 — متدرج بلا ترتيب واضح</div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">⏱️</span>
+          <div class="info-text"><strong>35 دقيقة</strong>الوقت الكلي للامتحان</div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">🔒</span>
+          <div class="info-text"><strong>حماية كاملة</strong>يُمنع نسخ الأسئلة أو مغادرة الصفحة</div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">📱</span>
+          <div class="info-text"><strong>النتيجة فورية</strong>تُرسل تلقائياً على واتساب المدرس</div>
+        </div>
+      </div>
+      <button class="btn-start" id="btn-start" onclick="startExam()" disabled>
+        ابدأ الامتحان الآن
+      </button>
+    </div>
+  </div>
+
+  <!-- SCREEN: EXAM -->
+  <div class="screen" id="screen-exam">
+    <div class="exam-header">
+      <div class="exam-logo">BEL_ENGLEEZI — ASSESSMENT</div>
+      <div class="exam-meta">
+        <div class="exam-timer">
+          <span class="timer-icon">⏱</span>
+          <span class="timer-val" id="timer-display">35:00</span>
+        </div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span class="prog-label">التقدم</span>
+        <span class="prog-count" id="prog-count">1 / 40</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog-fill" style="width:2.5%"></div>
+      </div>
+    </div>
+    <div id="question-area"></div>
+  </div>
+
+  <!-- SCREEN: RESULT -->
+  <div class="screen" id="screen-result">
+    <div class="logo-wrap" style="margin-bottom:2rem">
+      <div class="logo-eyebrow">النتيجة النهائية</div>
+      <div class="logo-title">Bel_<span class="gw">Engleezi</span></div>
+    </div>
+    <div class="result-card" id="result-card">
+      <div class="result-icon" id="result-icon">🎓</div>
+      <div class="result-name" id="result-student-name"></div>
+      <div class="result-level-badge" id="result-level-badge">A2</div>
+      <div class="result-level-name" id="result-level-name"></div>
+      <div class="result-score" id="result-score"></div>
+      <div class="result-score-label" id="result-score-label"></div>
+      <div class="result-breakdown" id="result-breakdown"></div>
+      <div class="result-desc" id="result-desc"></div>
+      <a class="result-wa-btn" id="wa-btn" href="#" target="_blank">
+        📲 أرسل النتيجة على واتساب المدرس
+      </a>
+      <div class="result-wa-note">سيتلقى Seif Emad نتيجتك التفصيلية لوضع خطة التعلم المناسبة لمستواك</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   CANVAS BACKGROUND
+══════════════════════════════════════════════════ */
+(function(){
+  const cv=document.getElementById('bg'),cx=cv.getContext('2d');
+  let W,H,t=0;
+  function sz(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight}
+  sz();window.addEventListener('resize',sz);
+  const PAL=[[201,168,76],[45,122,95],[58,107,138]];
+  function rgba([r,g,b],a){return`rgba(${r},${g},${b},${a})`}
+
+  // orbs
+  const orbs=[
+    {x:.15,y:.2,r:.4,c:PAL[0],a:.05,sp:.12},
+    {x:.85,y:.15,r:.35,c:PAL[1],a:.04,sp:.1},
+    {x:.5,y:.85,r:.38,c:PAL[2],a:.04,sp:.15},
+    {x:.78,y:.6,r:.25,c:PAL[0],a:.03,sp:.18},
+  ];
+  // grid
+  function grid(){
+    cx.save();cx.globalAlpha=.028;
+    cx.strokeStyle=rgba(PAL[0],1);cx.lineWidth=.5;
+    const s=70;
+    for(let x=0;x<W;x+=s){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+    for(let y=0;y<H;y+=s){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+    cx.restore();
+  }
+  // diagonal rays
+  const rays=Array.from({length:5},(_,i)=>({p:i/5,sp:.0008+i*.0002,c:PAL[i%3]}));
+  function drawRays(){
+    rays.forEach(r=>{
+      r.p=(r.p+r.sp)%1;
+      const x=r.p*W*1.4-W*.2;
+      const g=cx.createLinearGradient(x-100,0,x+100,0);
+      g.addColorStop(0,rgba(r.c,0));g.addColorStop(.5,rgba(r.c,.04));g.addColorStop(1,rgba(r.c,0));
+      cx.fillStyle=g;cx.save();cx.translate(x,H/2);cx.rotate(-Math.PI/7);
+      cx.fillRect(-100,-1,200,2);cx.restore();
+    });
+  }
+  // floating diamonds
+  const gems=Array.from({length:10},(_,i)=>({
+    x:W*(i/10+.05),y:H*(.2+Math.sin(i)*(.6)),
+    sz:2+Math.random()*3,ph:i*.8,sp:.2+Math.random()*.15,c:PAL[i%3]
+  }));
+  function drawGems(){
+    gems.forEach(d=>{
+      const oy=Math.sin(t*d.sp+d.ph)*20;
+      const a=.08+Math.sin(t*d.sp+d.ph)*.04;
+      cx.save();cx.translate(d.x,d.y+oy);cx.rotate(Math.PI/4+t*.05);
+      cx.fillStyle=rgba(d.c,a);cx.fillRect(-d.sz/2,-d.sz/2,d.sz,d.sz);
+      cx.restore();
+    });
+  }
+  function frame(){
+    cx.clearRect(0,0,W,H);
+    cx.fillStyle='rgba(8,9,12,1)';cx.fillRect(0,0,W,H);
+    orbs.forEach(o=>{
+      const ox=W*(o.x+Math.sin(t*o.sp)*.05),oy=H*(o.y+Math.cos(t*o.sp*.8)*.05);
+      const r=Math.min(W,H)*o.r*(1+Math.sin(t*o.sp*.5)*.05);
+      const g=cx.createRadialGradient(ox,oy,0,ox,oy,r);
+      g.addColorStop(0,rgba(o.c,o.a));g.addColorStop(1,rgba(o.c,0));
+      cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,r,0,Math.PI*2);cx.fill();
+    });
+    grid();drawRays();drawGems();
+    t+=.006;requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ══════════════════════════════════════════════════
+   CURSOR
+══════════════════════════════════════════════════ */
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+(function move(){
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  rx+=(mx-rx)*.1;ry+=(my-ry)*.1;
+  curR.style.left=rx+'px';curR.style.top=ry+'px';
+  requestAnimationFrame(move);
+})();
+document.querySelectorAll('button,a,select,.opt').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='16px';cur.style.height='16px';curR.style.transform='translate(-50%,-50%) scale(1.5)'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='8px';cur.style.height='8px';curR.style.transform='translate(-50%,-50%) scale(1)'});
+});
+
+/* ══════════════════════════════════════════════════
+   LOADER
+══════════════════════════════════════════════════ */
+window.addEventListener('load',()=>{
+  setTimeout(()=>{document.getElementById('loader').classList.add('out')},1600);
+});
+
+/* ══════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════ */
+function toast(m,d=3000){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),d)}
+
+/* ══════════════════════════════════════════════════
+   FORM VALIDATION
+══════════════════════════════════════════════════ */
+['student-name','student-age'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',validateForm);
+  document.getElementById(id).addEventListener('change',validateForm);
+});
+function validateForm(){
+  const n=document.getElementById('student-name').value.trim();
+  const a=document.getElementById('student-age').value;
+  document.getElementById('btn-start').disabled=!(n.length>=2&&a);
+}
+
+/* ══════════════════════════════════════════════════
+   40 QUESTIONS — SHUFFLED DIFFICULTY (no visible level)
+   Each question has hidden .lvl for scoring only
+   Mix: MCQ + fill-in-blank (shown as MCQ)
+══════════════════════════════════════════════════ */
+const ALL_QUESTIONS = [
+  // ─── A1 (10 questions) ───
+  {id:1,lvl:"A1",pts:1,
+   q:"Choose the correct sentence:",
+   qa:"اختر الجملة الصحيحة:",
+   opts:["She have a cat.","She has a cat.","She haves a cat.","She is have a cat."],ans:1},
+  {id:2,lvl:"A1",pts:1,
+   q:"What does 'hungry' mean?",
+   qa:"ما معنى كلمة hungry؟",
+   opts:["Tired — تعبان","Thirsty — عطشان","Hungry — جوعان","Happy — سعيد"],ans:2},
+  {id:3,lvl:"A1",pts:1,
+   q:"___ your name John?",
+   qa:"أكمل الجملة باختيار الصواب:",
+   opts:["Is","Are","Am","Be"],ans:0},
+  {id:4,lvl:"A1",pts:1,
+   q:"I ___ to school every day.",
+   qa:"أختر الفعل الصحيح للعادة اليومية:",
+   opts:["going","am go","go","goes to"],ans:2},
+  {id:5,lvl:"A1",pts:1,
+   q:"How many apples are there? — There ___ three apples.",
+   qa:"",
+   opts:["is","are","am","be"],ans:1},
+  {id:6,lvl:"A1",pts:1,
+   q:"___ she from Egypt?",
+   qa:"",
+   opts:["Do","Does","Is","Are"],ans:2},
+  {id:7,lvl:"A1",pts:1,
+   q:"Pick the CORRECT plural:",
+   qa:"اختر صيغة الجمع الصحيحة:",
+   opts:["childs","childrens","children","child's"],ans:2},
+  {id:8,lvl:"A1",pts:1,
+   q:"The opposite of 'old' is ___",
+   qa:"ضد كلمة old هي:",
+   opts:["big","tall","new / young","ugly"],ans:2},
+  {id:9,lvl:"A1",pts:1,
+   q:"I ___ (not) like coffee. I prefer tea.",
+   qa:"",
+   opts:["doesn't","don't","am not","not"],ans:1},
+  {id:10,lvl:"A1",pts:1,
+   q:"Which sentence is grammatically WRONG?",
+   qa:"أي الجمل خطأ نحوياً؟",
+   opts:["He is a doctor.","They are students.","She are happy.","We are friends."],ans:2},
+
+  // ─── A1+ (5 questions) ───
+  {id:11,lvl:"A1",pts:1,
+   q:"'Can you help me?' — The word 'can' expresses:",
+   qa:"كلمة can في هذه الجملة تعبّر عن:",
+   opts:["Obligation — وجوب","Ability / Request — قدرة أو طلب","Past action — فعل ماضٍ","Future plan — خطة مستقبلية"],ans:1},
+  {id:12,lvl:"A1",pts:1,
+   q:"___ you ___ (go) to the gym yesterday?",
+   qa:"",
+   opts:["Do / go","Did / go","Did / went","Were / going"],ans:1},
+  {id:13,lvl:"A1",pts:1,
+   q:"She ___ TV when I arrived.",
+   qa:"",
+   opts:["watched","was watching","is watching","watches"],ans:1},
+  {id:14,lvl:"A1",pts:1,
+   q:"There isn't ___ milk in the fridge.",
+   qa:"",
+   opts:["some","many","any","a"],ans:2},
+  {id:15,lvl:"A1",pts:1,
+   q:"'I will call you later.' — This sentence is about:",
+   qa:"هذه الجملة تتحدث عن:",
+   opts:["A past habit","A future intention","A present fact","A general truth"],ans:1},
+
+  // ─── A2 (10 questions) ───
+  {id:16,lvl:"A2",pts:2,
+   q:"By the time she arrived, we ___ already ___.",
+   qa:"",
+   opts:["had / left","have / left","was / leaving","did / leave"],ans:0},
+  {id:17,lvl:"A2",pts:2,
+   q:"She is used to ___ early, even on weekends.",
+   qa:"",
+   opts:["wake","waking","woke","being woke"],ans:1},
+  {id:18,lvl:"A2",pts:2,
+   q:"If I ___ more time, I would travel.",
+   qa:"",
+   opts:["have","had","would have","will have"],ans:1},
+  {id:19,lvl:"A2",pts:2,
+   q:"Which word correctly completes: 'The meeting was ___.' (مؤجَّل)",
+   qa:"",
+   opts:["postponing","postponed","postpone","has postponed"],ans:1},
+  {id:20,lvl:"A2",pts:2,
+   q:"He suggested ___ a different approach.",
+   qa:"",
+   opts:["to try","trying","tried","try"],ans:1},
+  {id:21,lvl:"A2",pts:2,
+   q:"Not only ___ she finish early, but she also helped others.",
+   qa:"",
+   opts:["did","was","has","had"],ans:0},
+  {id:22,lvl:"A2",pts:2,
+   q:"'She has been working here for five years.' — This means:",
+   qa:"هذه الجملة تعني:",
+   opts:["She worked here in the past only","She started working and still works here","She will start working soon","She used to work here"],ans:1},
+  {id:23,lvl:"A2",pts:2,
+   q:"Choose the correct passive form: 'They built the bridge in 1990.'",
+   qa:"",
+   opts:["The bridge was built in 1990.","The bridge is built in 1990.","The bridge has built in 1990.","The bridge were built in 1990."],ans:0},
+  {id:24,lvl:"A2",pts:2,
+   q:"'I wish I ___ a better memory.' — Choose the correct form:",
+   qa:"",
+   opts:["have","had","would have","will have"],ans:1},
+  {id:25,lvl:"A2",pts:2,
+   q:"Despite ___ hard, he failed the exam.",
+   qa:"",
+   opts:["studied","studying","to study","study"],ans:1},
+
+  // ─── B1 (10 questions) ───
+  {id:26,lvl:"B1",pts:3,
+   q:"The report ___ (submit) to the board before the deadline.",
+   qa:"",
+   opts:["must be submitted","must submit","should submitted","must be submit"],ans:0},
+  {id:27,lvl:"B1",pts:3,
+   q:"Hardly ___ he sat down when the phone rang.",
+   qa:"",
+   opts:["had","did","was","has"],ans:0},
+  {id:28,lvl:"B1",pts:3,
+   q:"'The project was a complete failure.' — The underlined phrase means:",
+   qa:"العبارة المُؤطَّرة تعني:",
+   opts:["It succeeded unexpectedly","It failed entirely","It was partially successful","It was cancelled"],ans:1},
+  {id:29,lvl:"B1",pts:3,
+   q:"She would rather ___ than go to the party.",
+   qa:"",
+   opts:["staying home","to stay home","stay home","stayed home"],ans:2},
+  {id:30,lvl:"B1",pts:3,
+   q:"'It's high time we ___ action on climate change.' — Fill the blank:",
+   qa:"",
+   opts:["took","take","have taken","taking"],ans:0},
+  {id:31,lvl:"B1",pts:3,
+   q:"Which sentence correctly uses 'although'?",
+   qa:"أي الجمل تستخدم although بشكل صحيح؟",
+   opts:["Although she was tired, but she continued.","Although she was tired, she continued.","She continued although, she was tired.","She continued, although."],ans:1},
+  {id:32,lvl:"B1",pts:3,
+   q:"The CEO ___ the merger for months before announcing it.",
+   qa:"",
+   opts:["has been planning","had been planning","is planning","was planned"],ans:1},
+  {id:33,lvl:"B1",pts:3,
+   q:"'He was supposed ___ at 9, but he arrived at 11.'",
+   qa:"",
+   opts:["arrive","arriving","to arrive","arrived"],ans:2},
+  {id:34,lvl:"B1",pts:3,
+   q:"Choose the most natural response: 'Do you mind if I open the window?'",
+   qa:"",
+   opts:["Yes, I do.","No, go ahead.","Yes, please.","I don't want."],ans:1},
+  {id:35,lvl:"B1",pts:3,
+   q:"'The more you practise, ___ you become.'",
+   qa:"",
+   opts:["the more fluent","the fluent","more fluent","fluenter"],ans:0},
+
+  // ─── B2 (5 questions) ───
+  {id:36,lvl:"B2",pts:4,
+   q:"'Had I known earlier, I would have acted differently.' — This sentence implies:",
+   qa:"هذه الجملة تُلمح إلى:",
+   opts:["The speaker knew early and acted","The speaker didn't know early enough","The speaker plans to act differently","The speaker knew and still didn't act"],ans:1},
+  {id:37,lvl:"B2",pts:4,
+   q:"Which sentence uses the subjunctive correctly?",
+   qa:"",
+   opts:["I suggest that he takes a break.","I suggest that he take a break.","I suggest that he taking a break.","I suggest that he taken a break."],ans:1},
+  {id:38,lvl:"B2",pts:4,
+   q:"'The findings, ___ published last month, have been widely cited.'",
+   qa:"اختر الصيغة المناسبة:",
+   opts:["which were","who were","that was","which was"],ans:0},
+  {id:39,lvl:"B2",pts:4,
+   q:"'Bureaucratic red tape' means:",
+   qa:"",
+   opts:["Detailed planning","Excessive official rules that slow things down","A type of government funding","Clear and efficient procedures"],ans:1},
+  {id:40,lvl:"B2",pts:4,
+   q:"'The legislation, once enacted, would ___ significant social change.'",
+   qa:"",
+   opts:["usher in","usher out","usher at","ushers to"],ans:0},
+];
+
+/* ── SHUFFLE questions (but keep them all, just reordered) ── */
+function shuffleArr(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+const QUESTIONS = shuffleArr(ALL_QUESTIONS);
+
+/* ══════════════════════════════════════════════════
+   EXAM STATE
+══════════════════════════════════════════════════ */
+let state={
+  name:'', age:'',
+  current:0,
+  answers:[],
+  startTime:null,
+  timerInterval:null,
+  totalSecs:35*60,
+  secsLeft:35*60,
+  cheatCount:0,
+  examActive:false
+};
+
+/* ══════════════════════════════════════════════════
+   START EXAM
+══════════════════════════════════════════════════ */
+function startExam(){
+  state.name=document.getElementById('student-name').value.trim();
+  state.age=document.getElementById('student-age').value;
+  showScreen('exam');
+  state.examActive=true;
+  state.startTime=Date.now();
+  startTimer();
+  renderQuestion();
+  enableAntiCheat();
+  toast('✦ بالتوفيق — الامتحان بدأ!');
+}
+
+/* ══════════════════════════════════════════════════
+   TIMER
+══════════════════════════════════════════════════ */
+function startTimer(){
+  state.timerInterval=setInterval(()=>{
+    state.secsLeft--;
+    if(state.secsLeft<=0){clearInterval(state.timerInterval);finishExam();}
+    const m=Math.floor(state.secsLeft/60);
+    const s=state.secsLeft%60;
+    const el=document.getElementById('timer-display');
+    el.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.className='timer-val'+(state.secsLeft<120?' danger':state.secsLeft<300?' warning':'');
+  },1000);
+}
+
+/* ══════════════════════════════════════════════════
+   RENDER QUESTION
+══════════════════════════════════════════════════ */
+function renderQuestion(){
+  const idx=state.current;
+  if(idx>=QUESTIONS.length){finishExam();return;}
+  const q=QUESTIONS[idx];
+  document.getElementById('prog-count').textContent=`${idx+1} / ${QUESTIONS.length}`;
+  document.getElementById('prog-fill').style.width=`${((idx+1)/QUESTIONS.length)*100}%`;
+
+  let html=`<div class="question-card">
+    <div class="q-number">سؤال ${idx+1} من 40</div>
+    <div class="q-text">${q.q}</div>
+    ${q.qa?`<div class="q-text-ar">${q.qa}</div>`:''}
+    <div class="options-grid" id="opts-grid">`;
+
+  const letters=['A','B','C','D'];
+  q.opts.forEach((o,i)=>{
+    html+=`<button class="opt" onclick="selectOpt(${i})" id="opt-${i}">
+      <span class="opt-letter">${letters[i]}</span> ${o}
+    </button>`;
+  });
+
+  html+=`</div>
+    <div class="q-nav">
+      <button class="btn-skip" onclick="skipQuestion()">تخطي →</button>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">التالي ←</button>
+    </div>
+  </div>`;
+
+  document.getElementById('question-area').innerHTML=html;
+}
+
+let selectedOpt=null;
+
+function selectOpt(idx){
+  selectedOpt=idx;
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    b.classList.toggle('selected',i===idx);
+  });
+  document.getElementById('btn-next').classList.add('visible');
+}
+
+function nextQuestion(){
+  if(selectedOpt===null)return;
+  state.answers.push({
+    qid:QUESTIONS[state.current].id,
+    lvl:QUESTIONS[state.current].lvl,
+    pts:QUESTIONS[state.current].pts,
+    correct:selectedOpt===QUESTIONS[state.current].ans,
+    chosen:selectedOpt
+  });
+  selectedOpt=null;
+  state.current++;
+  if(state.current>=QUESTIONS.length)finishExam();
+  else renderQuestion();
+}
+
+function skipQuestion(){
+  state.answers.push({
+    qid:QUESTIONS[state.current].id,
+    lvl:QUESTIONS[state.current].lvl,
+    pts:QUESTIONS[state.current].pts,
+    correct:false,
+    chosen:-1
+  });
+  selectedOpt=null;
+  state.current++;
+  if(state.current>=QUESTIONS.length)finishExam();
+  else renderQuestion();
+}
+
+/* ══════════════════════════════════════════════════
+   FINISH & CALCULATE LEVEL
+══════════════════════════════════════════════════ */
+function finishExam(){
+  clearInterval(state.timerInterval);
+  state.examActive=false;
+
+  // Score by level
+  const byLvl={A1:{got:0,max:0},A2:{got:0,max:0},B1:{got:0,max:0},B2:{got:0,max:0}};
+  let totalGot=0,totalMax=0;
+  QUESTIONS.forEach((q,i)=>{
+    byLvl[q.lvl].max+=q.pts;
+    totalMax+=q.pts;
+    const ans=state.answers[i];
+    if(ans&&ans.correct){byLvl[q.lvl].got+=q.pts;totalGot+=q.pts;}
+  });
+
+  const pct=(totalGot/totalMax)*100;
+  const a1pct=byLvl.A1.max>0?(byLvl.A1.got/byLvl.A1.max)*100:0;
+  const a2pct=byLvl.A2.max>0?(byLvl.A2.got/byLvl.A2.max)*100:0;
+  const b1pct=byLvl.B1.max>0?(byLvl.B1.got/byLvl.B1.max)*100:0;
+  const b2pct=byLvl.B2.max>0?(byLvl.B2.got/byLvl.B2.max)*100:0;
+
+  // Level determination (weighted)
+  let level,lvlName,lvlDesc,lvlIcon,lvlCls,lvlBCls;
+  if(pct>=85&&b2pct>=70){
+    level='B2';lvlName='Upper Intermediate';lvlIcon='🏆';lvlCls='lvl-b2';lvlBCls='lvl-b2b';
+    lvlDesc='مستواك متقدم جداً — لديك قدرة ممتازة على التعبير والفهم في سياقات متنوعة وتعقيدات نحوية عالية. انت شبه مستعد للـ Advanced.';
+  } else if(pct>=65&&b1pct>=55){
+    level='B1';lvlName='Intermediate';lvlIcon='🎯';lvlCls='lvl-b1';lvlBCls='lvl-b1b';
+    lvlDesc='مستواك متوسط محترم — قادر على التواصل في مواقف مألوفة والتعبير عن أفكارك بوضوح. تحتاج تطوير الأزمنة التامة والتراكيب المتقدمة.';
+  } else if(pct>=45&&a2pct>=45){
+    level='A2';lvlName='Elementary';lvlIcon='📈';lvlCls='lvl-a2';lvlBCls='lvl-a2b';
+    lvlDesc='مستواك أساسي ومتطور — تفهم وتتواصل في مواقف يومية لكن تحتاج تعزيز القواعد المتقدمة ومفردات بيئة العمل.';
+  } else {
+    level='A1';lvlName='Beginner';lvlIcon='🌱';lvlCls='lvl-a1';lvlBCls='lvl-a1b';
+    lvlDesc='أنت في بداية الرحلة — وهذا مكان رائع للبداية! مع التأسيس الصحيح ستتقدم بسرعة كبيرة.';
+  }
+
+  const timeTaken=Math.round((Date.now()-state.startTime)/1000);
+  const mm=Math.floor(timeTaken/60),ss=timeTaken%60;
+  const timeStr=`${mm}:${String(ss).padStart(2,'0')}`;
+
+  // Build result breakdown
+  const brkHTML=`
+    <div class="rb-item">
+      <div class="rb-val" style="color:var(--gold2)">${totalGot}/${totalMax}</div>
+      <div class="rb-label">مجموع الدرجات</div>
+    </div>
+    <div class="rb-item">
+      <div class="rb-val" style="color:${pct>=65?'#6bcba5':'#e07070'}">${Math.round(pct)}%</div>
+      <div class="rb-label">النسبة المئوية</div>
+    </div>
+    <div class="rb-item">
+      <div class="rb-val" style="color:rgba(245,240,230,.5)">${timeStr}</div>
+      <div class="rb-label">الوقت المُستغرَق</div>
+    </div>`;
+
+  document.getElementById('result-icon').textContent=lvlIcon;
+  document.getElementById('result-student-name').textContent=state.name;
+  document.getElementById('result-level-badge').textContent=level;
+  document.getElementById('result-level-badge').className=`result-level-badge ${lvlCls}`;
+  document.getElementById('result-level-name').textContent=lvlName;
+  document.getElementById('result-score').textContent=`${Math.round(pct)}%`;
+  document.getElementById('result-score-label').textContent=`${totalGot} من ${totalMax} درجة`;
+  document.getElementById('result-breakdown').innerHTML=brkHTML;
+  document.getElementById('result-desc').textContent=lvlDesc;
+
+  // WhatsApp message
+  const correct=state.answers.filter(a=>a.correct).length;
+  const skipped=state.answers.filter(a=>a.chosen===-1).length;
+
+  const msg=encodeURIComponent(
+`🎓 *نتيجة اختبار تحديد المستوى*
+━━━━━━━━━━━━━━━
+👤 الاسم: ${state.name}
+🎂 السن: ${state.age}
+━━━━━━━━━━━━━━━
+📊 *النتيجة:*
+• المستوى المُحدَّد: *${level} — ${lvlName}*
+• الدرجة: ${totalGot} / ${totalMax} (${Math.round(pct)}%)
+• الإجابات الصحيحة: ${correct} / 40
+• المتخطاة: ${skipped}
+• الوقت: ${timeStr}
+━━━━━━━━━━━━━━━
+📈 *التوزيع بالمستويات:*
+• A1: ${byLvl.A1.got}/${byLvl.A1.max} (${Math.round(a1pct)}%)
+• A2: ${byLvl.A2.got}/${byLvl.A2.max} (${Math.round(a2pct)}%)
+• B1: ${byLvl.B1.got}/${byLvl.B1.max} (${Math.round(b1pct)}%)
+• B2: ${byLvl.B2.got}/${byLvl.B2.max} (${Math.round(b2pct)}%)
+━━━━━━━━━━━━━━━
+_Bel_Engleezi Academy — Seif Emad_`
+  );
+
+  document.getElementById('wa-btn').href=`https://wa.me/201144576661?text=${msg}`;
+  showScreen('result');
+  // Auto-open WA after 1.5s
+  setTimeout(()=>{window.open(`https://wa.me/201144576661?text=${msg}`,'_blank')},2000);
+}
+
+/* ══════════════════════════════════════════════════
+   ANTI-CHEAT SYSTEM
+══════════════════════════════════════════════════ */
+function enableAntiCheat(){
+  // Visibility change (tab switch)
+  document.addEventListener('visibilitychange',handleCheat);
+  // Context menu (right-click)
+  document.addEventListener('contextmenu',e=>{if(state.examActive)e.preventDefault()});
+  // Copy / Cut
+  document.addEventListener('copy',e=>{if(state.examActive)e.preventDefault()});
+  document.addEventListener('cut',e=>{if(state.examActive)e.preventDefault()});
+  // Select all
+  document.addEventListener('keydown',e=>{
+    if(!state.examActive)return;
+    if((e.ctrlKey||e.metaKey)&&(e.key==='a'||e.key==='c'||e.key==='u'||e.key==='s'||e.key==='p')){
+      e.preventDefault();
+    }
+    if(e.key==='F12'||e.key==='F11'){e.preventDefault();}
+    if((e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='J'||e.key==='C'))){e.preventDefault();}
+  });
+  // Window blur (Alt+Tab or clicking outside)
+  window.addEventListener('blur',handleCheat);
+  // Fullscreen escape (optional) — warn only
+  document.addEventListener('fullscreenchange',()=>{});
+}
+
+let cheatLockTimer=null;
+
+function handleCheat(){
+  if(!state.examActive)return;
+  state.cheatCount++;
+  const overlay=document.getElementById('cheat-overlay');
+  document.getElementById('cheat-count-txt').textContent=
+    `عدد المحاولات المرصودة: ${state.cheatCount}`;
+  overlay.classList.add('active');
+  // Pause timer visual while overlay is open (timer still runs as penalty)
+}
+
+function dismissCheat(){
+  document.getElementById('cheat-overlay').classList.remove('active');
+  toast('⚠️ تم تسجيل المحاولة');
+}
+
+/* ══════════════════════════════════════════════════
+   SCREEN SWITCH
+══════════════════════════════════════════════════ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
